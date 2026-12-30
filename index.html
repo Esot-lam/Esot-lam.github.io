@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目任务看板</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f5f9; color: #172b4d;
+           font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 960px; margin: auto; padding: 24px; }
+    form, article { background: white; border: 1px solid #cbd5e1;
+                    border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+           gap: 12px; align-items: end; }
+    input, select, button { display: block; width: 100%; min-height: 42px;
+                            padding: 8px; font: inherit; border-radius: 6px;
+                            border: 1px solid #64748b; }
+    button { background: #174c91; color: white; cursor: pointer; }
+    article h2 { font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
+    article select, article button { width: auto; max-width: 100%; margin-top: 6px; }
+    .alert { color: #9b2820; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>项目任务看板</h1>
+  <p>单人试用版。任务只保存在当前浏览器，不会跨设备同步。</p>
+
+  <form id="task-form">
+    <label>项目名称<input name="project" required maxlength="60"></label>
+    <label>任务名称<input name="task" required maxlength="120"></label>
+    <label>计划完成日期<input name="due" type="date" required></label>
+    <button type="submit">添加任务</button>
+  </form>
+
+  <p id="message" class="alert" role="alert"></p>
+  <p id="summary" aria-live="polite"></p>
+  <section id="tasks" aria-label="任务列表"></section>
+</main>
+
+<script>
+  const key = "project-board-v1";
+  const statuses = ["未开始", "进行中", "阻塞", "已完成"];
+  const form = document.querySelector("#task-form");
+  const list = document.querySelector("#tasks");
+  const summary = document.querySelector("#summary");
+  const message = document.querySelector("#message");
+  let tasks = [];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(saved)) throw new Error("Invalid data");
+    tasks = saved;
+  } catch {
+    message.textContent = "无法读取本机记录。请检查浏览器是否允许网站存储。";
+  }
+
+  function save(next) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      tasks = next;
+      message.textContent = "";
+      render();
+      return true;
+    } catch {
+      message.textContent = "未能保存。请检查浏览器存储设置后重试。";
+      return false;
+    }
+  }
+
+  function today() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+
+  function render() {
+    const date = today();
+    const overdue = t => t.status !== "已完成" && t.due < date;
+    const done = tasks.filter(t => t.status === "已完成").length;
+    const blocked = tasks.filter(t => t.status === "阻塞").length;
+    summary.textContent =
+      `全部 ${tasks.length} 项｜已完成 ${done} 项｜阻塞 ${blocked} 项｜逾期 ${tasks.filter(overdue).length} 项`;
+    list.replaceChildren();
+
+    for (const { task, index } of tasks.map((task, index) => ({ task, index }))
+      .sort((a, b) => a.task.due.localeCompare(b.task.due))) {
+      const card = document.createElement("article");
+      const title = document.createElement("h2");
+      title.textContent = `${task.project}：${task.name}`;
+
+      const detail = document.createElement("p");
+      detail.textContent = `计划完成：${task.due}${overdue(task) ? " · 已逾期" : ""}`;
+      if (overdue(task)) detail.className = "alert";
+
+      const label = document.createElement("label");
+      label.textContent = "任务状态";
+      const select = document.createElement("select");
+      for (const status of statuses) select.add(new Option(status, status));
+      select.value = task.status;
+      select.addEventListener("change", () => {
+        const next = tasks.map((t, i) =>
+          i === index ? { ...t, status: select.value } : t
+        );
+        if (!save(next)) select.value = task.status;
+      });
+      label.append(select);
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "删除任务";
+      remove.addEventListener("click", () => {
+        if (confirm(`删除「${task.name}」？`)) {
+          save(tasks.filter((_, i) => i !== index));
+        }
+      });
+
+      card.append(title, detail, label, remove);
+      list.append(card);
+    }
+
+    if (!tasks.length) list.textContent = "还没有任务，请在上方添加。";
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const project = String(data.get("project")).trim();
+    const name = String(data.get("task")).trim();
+    if (!project || !name) {
+      message.textContent = "项目名称和任务名称不能只填空格。";
+      return;
+    }
+    if (save([...tasks, { project, name, due: data.get("due"), status: "未开始" }])) {
+      form.reset();
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
