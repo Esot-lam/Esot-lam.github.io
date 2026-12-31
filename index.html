@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GZ两轮项目管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#142c42;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}header{background:#102c40;color:white}header>div,main{max-width:1100px;margin:auto;padding:24px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(23px,5vw,34px)}.muted{color:#526777}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}.grow{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px;margin-bottom:16px}.card{background:white;border:1px solid #cedbe4;border-radius:14px;padding:17px;margin-bottom:12px;min-width:0}.grid .card{margin:0}.count{font-size:27px;font-weight:750;color:#06665d}.pill{display:inline-block;padding:4px 10px;border-radius:25px;background:#e0f3f0;color:#07574f;font-size:.9em;font-weight:700}.warn{background:#ffeadc;color:#913615}.error{color:#9c2525;font-weight:700}.text{white-space:pre-wrap}button,input,select,textarea{font:inherit}button{border:1px solid #607b8e;border-radius:8px;padding:8px 12px;background:#fff;color:#11334b;cursor:pointer;min-height:42px}button.primary{background:#07675e;color:white;border-color:#07675e}button:hover{filter:brightness(.96)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #2583d6;outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}input,select,textarea{display:block;width:100%;padding:8px;border:1px solid #879caa;border-radius:7px;background:white;color:inherit;min-width:0}label{display:block;font-weight:650;margin:8px 0}textarea{min-height:72px;resize:vertical}dialog{width:min(640px,calc(100% - 24px));max-height:90vh;border:1px solid #8aa0ad;border-radius:12px;color:inherit;padding:20px}dialog::backdrop{background:#091e2bb0}ol{padding-left:24px}li{padding:10px 0;border-bottom:1px solid #d9e2e9}li:last-child{border:0}[hidden]{display:none!important}footer{padding:12px 0;color:#526777;font-size:.9rem}
+header h1{margin-bottom:0}
+.customer-name{font-size:clamp(24px,4vw,30px);line-height:1.25;font-weight:800;letter-spacing:.01em;color:#102c40}
+.backup-tools,.timestamp-row{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;min-width:0}
+.backup-info{font-size:.88rem;margin:0;line-height:1.45}
+.fresh-good{background:#e0f4e8;color:#155433}.fresh-watch{background:#fff1be;color:#684800}.fresh-late{background:#fce4e6;color:#8e2032}.fresh-unknown{background:#e9eff4;color:#394e5e}
+.summary-metrics{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:8px}.summary-metrics p{margin:0}.due-count{font-weight:750;font-size:1.05rem}.due-count.has-due{color:#8e4730}
+@media(max-width:420px){
+ #view .bar:has(>button:nth-of-type(2))>h2{flex-basis:100%;margin-bottom:2px}
+ .summary-metrics .count{font-size:clamp(20px,5.8vw,24px)}
+ .timestamp-row>span:first-child:not(.pill){font-size:.88rem}
+}
+.pill.status-pending{background:#fff1be;color:#684800}
+.project-number-alert{display:inline-block;padding:1px 7px;border-radius:6px;background:#fce4e6;color:#8e2032;font-weight:700}
+.snapshot-banner{border-left:4px solid #07675e}.disclosure{margin-bottom:12px}.disclosure summary{cursor:pointer;font-weight:750;line-height:1.5;padding:7px 0}.disclosure summary:focus-visible{outline:3px solid #2583d6;outline-offset:3px}.disclosure[open]>summary{margin-bottom:10px}.disclosure .pill{margin-inline-start:8px}
+button.danger{color:#9c2525;border-color:#a64b4b}button.danger-confirm{color:#fff;background:#9c2525;border-color:#9c2525}#delete-dialog .bar{margin-bottom:0}
+.pill.status-not-started{background:#edf0f2;color:#475569}
+.report-count{display:inline-block;padding:2px 8px;border-radius:6px;background:#614c24;color:#fff1be;font-size:.88rem;font-weight:700}
+.customer-actions{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+button.rename-customer{min-height:32px;padding:3px 8px;font-size:.81rem;color:#526777;border-color:#cedbe4}
+.project-model{display:inline-block;max-width:100%;border:1px solid #89a6b9;border-radius:5px;padding:1px 7px;background:#f5f9fc;color:#143b54}
+.project-card-title{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+#project-warning .bar{margin-bottom:0}
+</style></head><body>
+<header><div><h1>GZ两轮项目管理</h1></div></header>
+<main><nav class="bar" aria-label="页面导航"><button id="home" type="button">客户总览</button><button id="parent" type="button" hidden></button><span class="grow"></span><div class="backup-tools"><button id="export" type="button">导出备份</button><button id="import" type="button">恢复备份</button><button id="share-snapshot" type="button">生成只读 HTML 快照</button><p id="backup-info" class="backup-info timestamp-row muted" role="status"></p></div><input type="file" id="file" accept=".json,application/json" hidden></nav><p id="notice" role="status"></p><section id="view"></section><footer>仅存于当前浏览器，不跨设备同步。请定期备份；公开站点仅用于虚构或获准公开的数据。</footer></main>
+<dialog id="edit"><form id="form"><h2 id="edit-title"></h2><div id="fields"></div><p class="error" id="form-error" role="alert"></p><div class="bar"><button class="primary" type="submit">保存</button><button type="button" id="cancel">取消</button></div></form></dialog>
+<dialog id="project-warning" aria-labelledby="project-warning-title" aria-describedby="project-warning-list">
+  <h2 id="project-warning-title">请确认项目号</h2>
+  <ul id="project-warning-list"></ul>
+  <p>你可以返回修改，也可以按原填写内容保存。</p>
+  <div class="bar"><button id="warning-back" type="button" autofocus>返回修改</button><button id="warning-accept" class="primary" type="button">我了解了</button></div>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-target delete-message">
+  <h2 id="delete-title"></h2><p id="delete-target" class="text"></p><p id="delete-message"></p>
+  <label id="delete-check" hidden>输入项目号确认<input id="delete-number" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
+  <p id="delete-error" class="error" role="alert"></p>
+  <div class="bar"><button id="delete-cancel" type="button" autofocus>取消</button><button id="delete-confirm" class="danger" type="button"></button></div>
+</dialog>
+<script>
+'use strict';
+const key='moto-project-control-v1:'+location.pathname.replace(/index\.html$/, '');
+const backupKey='moto-project-control-backup-time-v1:'+location.pathname.replace(/index\.html$/, '');
+const statuses=['待启动','进行中','等待客户','等待客户提供资料','阻塞','测试中','制作报告中','已提交','已完成','已取消'];
+const yellowStatuses=new Set(['等待客户提供资料','制作报告中']);
+const closedStatuses=new Set(['已完成','已取消']);
+const active=p=>!closedStatuses.has(p.status);
+const activeDescription='除已完成和已取消外，其他状态均计入进行中';
+const $=x=>document.getElementById(x), view=$('view'), modal=$('edit'), form=$('form');
+const empty=()=>({version:1,customers:[],models:[],projects:[]});
+let data=empty(), customerId='', projectId='', filter='active', submit=null, getWarnings=null, locked=false;
+const uid=()=>globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+Math.random().toString(36).slice(2));
+const norm=s=>s.trim().normalize('NFKC').toLocaleLowerCase('en');
+const text=(v,max=2500)=>typeof v==='string'&&v.length<=max;
+const names=(v,max)=>text(v,max)&&Boolean(v.trim());
+const notice=(s,error=false)=>{$('notice').textContent=s;$('notice').className=error?'error':'muted';};
+function valid(d){
+  if(!d||d.version!==1||!['customers','models','projects'].every(k=>Array.isArray(d[k])&&d[k].length<=5000))return false;
+  const id=x=>x&&names(x.id,100), unique=a=>new Set(a).size===a.length;
+  if(!d.customers.every(x=>id(x)&&names(x.name,80))||!unique(d.customers.map(x=>x.id))||!unique(d.customers.map(x=>norm(x.name))))return false;
+  const cs=new Set(d.customers.map(x=>x.id));
+  if(!d.models.every(x=>id(x)&&cs.has(x.customerId)&&names(x.name,80))||!unique(d.models.map(x=>x.id))||!unique(d.models.map(x=>JSON.stringify([x.customerId,norm(x.name)]))))return false;
+  const ms=new Map(d.models.map(x=>[x.id,x.customerId]));
+  // Optional fields allow existing browser records and version-1 backups to load.
+  const optionalText=v=>v===undefined||text(v);
+  const state=x=>statuses.includes(x.status)&&text(x.stage,100)&&text(x.blocker)&&optionalText(x.background)&&optionalText(x.next);
+  return d.projects.every(p=>id(p)&&cs.has(p.customerId)&&ms.get(p.modelId)===p.customerId&&names(p.number,80)&&text(p.title,120)&&state(p)&&Array.isArray(p.history)&&p.history.length>0&&p.history.length<=5000&&p.history.every(h=>h&&state(h)&&text(h.note)&&text(h.model,80)&&text(h.number,80)&&text(h.title,120)&&text(h.type,80)&&text(h.at,35)&&Number.isFinite(Date.parse(h.at))))&&unique(d.projects.map(x=>x.id));
+}
+try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(!valid(parsed))throw Error();data=parsed;}}catch{locked=true;notice('无法读取本机记录。不会覆盖原数据，可尝试从备份恢复。',true);}
+function save(next){next={...next,updatedAt:new Date().toISOString()};if(!valid(next))throw Error('记录格式不符、存在重复，或已超出容量限制。');try{localStorage.setItem(key,JSON.stringify(next));}catch{throw Error('浏览器未能保存，请检查存储权限或空间。原记录未改变。');}data=next;locked=false;}
+function el(tag,s,cls){const e=document.createElement(tag);if(s!=null)e.textContent=s;if(cls)e.className=cls;return e;}
+function btn(s,fn,primary=false,mutating=false){const b=el('button',s,primary?'primary':'');b.type='button';b.disabled=mutating&&locked;b.addEventListener('click',fn);return b;}
+function field(k,label,value='',opts){const l=el('label',label);let x;if(Array.isArray(opts)){x=el('select');for(const [v,t] of opts)x.add(new Option(t,v));}else{x=el(opts?.long?'textarea':'input');x.maxLength=opts?.max??2500;}x.name=k;x.value=value;x.required=Boolean(opts?.required);l.append(x);return l;}
+function edit(title,fields,fn,warningFn=null){$('edit-title').textContent=title;$('fields').replaceChildren(...fields);$('form-error').textContent='';submit=fn;getWarnings=warningFn;modal.showModal();}
+function finishEdit(values){
+  try{submit(values);modal.close();notice('已保存到当前浏览器。');render();}
+  catch(err){$('form-error').textContent=err.message;}
+}
+const warningDialog=$('project-warning');
+$('warning-back').onclick=()=>warningDialog.close();
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const values=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
+  $('form-error').textContent='';
+  try{
+    const warnings=getWarnings?.(values)??[];
+    if(!warnings.length){finishEdit(values);return;}
+    $('project-warning-list').replaceChildren(...warnings.map(message=>el('li',message)));
+    $('warning-accept').onclick=()=>{warningDialog.close();finishEdit(values);};
+    warningDialog.showModal();
+  }catch(err){$('form-error').textContent=err.message;}
+});
+$('cancel').onclick=()=>modal.close();
+const modelName=id=>data.models.find(m=>m.id===id)?.name??'';
+const modelOptions=c=>data.models.filter(m=>m.customerId===c).map(m=>[m.id,m.name]);
+const projectLabel=p=>`${modelName(p.modelId)} · ${p.title.trim()||'未命名项目'}`;
+const stateFields=p=>[field('status','项目状态',p?.status??'待启动',statuses.map(s=>[s,s])),field('stage','当前阶段（如：样车准备、试验、报告审核）',p?.stage??'',{max:100}),field('blocker','当前卡点（无卡点可留空）',p?.blocker??'',{long:true})];
+function snapshot(p,type,note=''){return {at:new Date().toISOString(),type,note,model:modelName(p.modelId),number:p.number,title:p.title,status:p.status,stage:p.stage,blocker:p.blocker,background:p.background??''};}
+function replace(p){save({...data,projects:data.projects.map(x=>x.id===p.id?p:x)});}
+function customerEdit(){edit('新增客户',[field('name','客户名称','',{required:true,max:80})],v=>{if(!v.name)throw Error('请输入客户名称。');if(data.customers.some(c=>norm(c.name)===norm(v.name)))throw Error('已存在同名客户。');save({...data,customers:[...data.customers,{id:uid(),name:v.name}]});});}
+function renameCustomer(c){
+  edit('修改客户名称',[field('name','新客户名称',c.name,{required:true,max:80}),el('p','只修改客户名称，现有车型、项目和历史记录都会保留。','muted')],v=>{
+    if(!v.name)throw Error('请输入新客户名称。');
+    if(v.name===c.name)throw Error('客户名称未改变。');
+    if(data.customers.some(x=>x.id!==c.id&&norm(x.name)===norm(v.name)))throw Error('已存在同名客户。');
+    save({...data,customers:data.customers.map(x=>x.id===c.id?{...x,name:v.name}:x)});
+  });
+}
+function modelEdit(c){edit('新增车型',[field('name','车辆型号','',{required:true,max:80})],v=>{if(!v.name)throw Error('请输入车辆型号。');if(modelOptions(c.id).some(([,n])=>norm(n)===norm(v.name)))throw Error('该客户已有此车型。');save({...data,models:[...data.models,{id:uid(),customerId:c.id,name:v.name}]});});}
+function renameModel(c){
+  const opts=modelOptions(c.id);if(!opts.length)return;
+  const pick=field('modelId','选择要改名的车型',opts[0][0],opts);
+  const name=field('name','新车型名称',opts[0][1],{required:true,max:80});
+  const select=pick.querySelector('select');
+  select.onchange=()=>{name.querySelector('input').value=modelName(select.value);};
+  edit('修改车型名称',[pick,name,el('p','所有关联项目都会显示新名称；历史记录保留当时的名称。','muted')],v=>{
+    const m=data.models.find(x=>x.id===v.modelId&&x.customerId===c.id);
+    if(!m)throw Error('请选择该客户的车型。');
+    if(!v.name)throw Error('请输入新车型名称。');
+    if(v.name===m.name)throw Error('车型名称未改变。');
+    if(data.models.some(x=>x.customerId===c.id&&x.id!==m.id&&norm(x.name)===norm(v.name)))throw Error('该客户已有此车型。');
+    save({...data,models:data.models.map(x=>x.id===m.id?{...x,name:v.name}:x)});
+  });
+}
+function projectEdit(c,p){
+  const opts=modelOptions(c.id);
+  const numberField=field('number','项目号',p?.number??'',{required:true,max:80});
+  if(!p){
+    numberField.querySelector('input').setAttribute('aria-describedby','project-number-hint');
+    const hint=el('small','标准格式：未立项，或 9 位纯数字（例如 001234567）。','muted');
+    hint.id='project-number-hint';numberField.append(hint);
+  }
+  edit(p?'修改项目信息':'新增项目',[
+    field('modelId','车辆型号',p?.modelId??opts[0][0],opts),numberField,
+    field('title','项目名称（可选）',p?.title??'',{max:120}),
+    field('background',p?'项目背景':'项目背景（必填）',p?.background??'',{long:true,required:!p}),
+    ...(p?[]:stateFields())
+  ],v=>{
+    if(p&&p.background===undefined&&!v.background)delete v.background;
+    const x={...(p??{id:uid(),customerId:c.id,history:[]}),...v};
+    if(p&&['modelId','number','title','background'].every(k=>p[k]===x[k]))throw Error('项目信息未改变。');
+    x.history=[...x.history,snapshot(x,p?'修改项目信息':'创建项目')];
+    if(p)replace(x);else{save({...data,projects:[...data.projects,x]});projectId=x.id;}
+  },v=>{
+    if(!v.number)throw Error('请输入项目号。');
+    if(!p&&!v.background)throw Error('请输入项目背景。');
+    const warnings=[];
+    const changed=!p||p.modelId!==v.modelId||norm(p.number)!==norm(v.number);
+    if(changed&&data.projects.some(x=>x.id!==p?.id&&x.customerId===c.id&&x.modelId===v.modelId&&norm(x.number)===norm(v.number))){
+      warnings.push('同一客户、同一车型下已有该项目号。继续保存不会覆盖已有项目。');
+    }
+    if(!p&&v.number!=='未立项'&&!/^[0-9]{9}$/.test(v.number))warnings.push('项目号不是「未立项」或 9 位纯数字。确认后将按原内容保存。');
+    return warnings;
+  });
+}
+function update(p){edit('记录进度',[...stateFields(p),field('note','本次进度说明（即使状态不变也可记录）','',{long:true})],v=>{const {note,...state}=v;if(state.status==='阻塞'&&!state.blocker)throw Error('请填写当前卡点。');if(!note&&Object.keys(state).every(k=>state[k]===p[k]))throw Error('请填写进度说明或修改至少一项。');const x={...p,...state};x.history=[...p.history,snapshot(x,'进度更新',note)];replace(x);});}
+function deleteProject(c,p){
+  if(locked||!data.projects.some(x=>x.id===p.id&&x.customerId===c.id))return;
+  const dialog=$('delete-dialog'),cancel=$('delete-cancel'),confirmButton=$('delete-confirm');
+  const error=$('delete-error'),check=$('delete-check'),number=$('delete-number');
+  check.hidden=true;
+  number.value='';
+  number.oninput=null;
+  confirmButton.disabled=false;
+  $('delete-target').textContent=`${c.name} / ${projectLabel(p)}（项目号：${p.number}）`;
+  $('delete-title').textContent='删除项目（1/2）';
+  $('delete-message').textContent='此操作将删除该项目及其全部历史记录，不会删除客户或车型。';
+  error.textContent='';
+  confirmButton.textContent='继续删除';
+  confirmButton.className='danger';
+  cancel.onclick=()=>dialog.close();
+  confirmButton.onclick=()=>{
+    $('delete-title').textContent='最终确认（2/2）';
+    $('delete-message').textContent='删除后无法在此页面撤销。确定永久删除此项目及全部历史记录？';
+    confirmButton.textContent='永久删除';
+    confirmButton.className='danger-confirm';
+    check.hidden=false;
+    confirmButton.disabled=true;
+    number.oninput=()=>{confirmButton.disabled=number.value.trim()!==p.number.trim();};
+    number.focus();
+    confirmButton.onclick=()=>{
+      if(number.value.trim()!==p.number.trim())return;
+      try{
+        if(locked)throw Error('当前记录不可更改。');
+        save({...data,projects:data.projects.filter(x=>x.id!==p.id||x.customerId!==c.id)});
+      }catch(err){error.textContent=err.message;return;}
+      dialog.close();
+      projectId='';
+      render();
+      notice(`已删除项目 ${p.number} 及其历史记录。`);
+      view.querySelector('h2')?.setAttribute('tabindex','-1');
+      view.querySelector('h2')?.focus();
+    };
+  };
+  dialog.showModal();
+  cancel.focus();
+}
+function openCustomer(id){customerId=id;projectId='';filter='active';render();}
+$('home').onclick=()=>openCustomer('');$('parent').onclick=()=>{projectId='';render();};
+function heading(title,actions){const row=el('div',null,'bar'),h=el('h2',title,'grow');row.append(h,...actions);view.append(row);}
+function line(parent,label,value){const p=el('p',null,'text');p.append(el('strong',label+'：'),document.createTextNode(value||'未填写'));parent.append(p);}
+function statusBadge(status,tag='span'){return el(tag,status,status==='阻塞'?'pill warn':yellowStatuses.has(status)?'pill status-pending':status==='待启动'?'pill status-not-started':'pill');}
+function projectNumber(number){return number.trim()==='未立项'?el('span',number,'project-number-alert'):document.createTextNode(number);}
+function projectNumberLine(number){const row=el('p','项目号：','muted');row.append(projectNumber(number));return row;}
+const fmt=d=>new Date(d).toLocaleString('zh-CN',{hour12:false});
+const dayMs=24*60*60*1000;
+const lastUpdate=p=>p.history.at(-1).at;
+const hourFormat=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+function fmtHour(at){
+  const parts=Object.fromEntries(hourFormat.formatToParts(new Date(at)).map(({type,value})=>[type,value]));
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour} 时（北京时间）`;
+}
+function dashboardTimeLine(){
+  let at=data.updatedAt;
+  if(typeof at!=='string'||!Number.isFinite(Date.parse(at))){
+    at='';for(const p of data.projects)for(const h of p.history)if(!at||Date.parse(h.at)>Date.parse(at))at=h.at;
+  }
+  return el('p','上一次更新 - '+(at?fmtHour(at):'暂无更新记录'),'muted');
+}
+function summaryCount(){
+  return el('p',`进行中项目数：${data.projects.filter(active).length}`,'count');
+}
+let lastBackupExport='', backupTimeLocalOnly=false;
+try{const at=localStorage.getItem(backupKey);if(at&&Number.isFinite(Date.parse(at)))lastBackupExport=at;}catch{/* Backup metadata is optional. */}
+function freshness(at,kind,now=Date.now()){
+ const age=now-Date.parse(at);
+ if(age>14*dayMs)return ['超过14天未'+kind,'fresh-late'];
+ if(age>7*dayMs)return ['超过7天未'+kind,'fresh-watch'];
+ return ['7天内'+kind,'fresh-good'];
+}
+function stamp(parent,label,at,kind){
+ const [msg,cls]=freshness(at,kind);
+ const badge=el('span',msg,'pill '+cls);
+ badge.dataset.freshAt=at;badge.dataset.freshKind=kind;
+ parent.replaceChildren(el('span',label+'：'+fmt(at)),badge);
+ return parent;
+}
+function renderBackupInfo(){
+ const info=$('backup-info');
+ if(!lastBackupExport){info.replaceChildren(el('span','暂无备份导出记录','pill fresh-unknown'));return;}
+ stamp(info,'上次备份导出',lastBackupExport,'备份');
+ if(backupTimeLocalOnly)info.append(el('span','时间未持久保存'));
+}
+function recordBackupExport(){
+ lastBackupExport=new Date().toISOString();backupTimeLocalOnly=false;
+ try{localStorage.setItem(backupKey,lastBackupExport);}catch{backupTimeLocalOnly=true;}
+ renderBackupInfo();
+}
+function refreshDue(now=Date.now()){
+ const target=$('due-count');if(!target)return;
+ const n=data.projects.filter(p=>active(p)&&now-Date.parse(lastUpdate(p))>7*dayMs).length;
+ const label=`需更新 ${n} 项`;
+ if(target.textContent!==label)target.textContent=label;
+ target.classList.toggle('has-due',n>0);
+}
+function refreshReminders(){
+ const now=Date.now();
+ for(const badge of document.querySelectorAll('[data-fresh-at]')){
+  const [msg,cls]=freshness(badge.dataset.freshAt,badge.dataset.freshKind,now);
+  if(badge.textContent!==msg){badge.textContent=msg;badge.className='pill '+cls;}
+ }
+ refreshDue(now);
+}
+function customerOverview(){
+  const groups=new Map(data.customers.map((customer,order)=>[customer.id,{customer,order,projects:[],activeCount:0,blockedCount:0,reports:0,latest:-Infinity}]));
+  for(const p of data.projects){
+    const g=groups.get(p.customerId);g.projects.push(p);
+    g.latest=Math.max(g.latest,Date.parse(lastUpdate(p)));
+    if(active(p)){
+      g.activeCount++;
+      if(p.status==='阻塞')g.blockedCount++;
+      if(p.status==='制作报告中')g.reports++;
+    }
+  }
+  return [...groups.values()].sort((a,b)=>b.activeCount-a.activeCount||b.projects.length-a.projects.length||(a.latest===b.latest?0:b.latest>a.latest?1:-1)||a.order-b.order);
+}
+function reportCount(n){return el('span',`${n} 项制作报告中`,'report-count');}
+function projectCardTitle(p){
+  const heading=el('h3',null,'project-card-title');
+  heading.append(el('span',modelName(p.modelId),'project-model'),el('span','· '+(p.title.trim()||'未命名项目')));
+  return heading;
+}
+function render(){
+ view.replaceChildren();const c=data.customers.find(x=>x.id===customerId),p=data.projects.find(x=>x.id===projectId&&x.customerId===customerId);$('parent').hidden=!p;$('parent').textContent=c?.name??'';
+ if(!c){heading('客户总览',[btn('新增客户',customerEdit,true,true)]);const metrics=el('div',null,'summary-metrics'),due=el('p',null,'due-count');due.id='due-count';metrics.append(summaryCount(),due);view.append(metrics,dashboardTimeLine(),el('p',activeDescription+'；需更新指其中超过7天未更新的项目。','muted'));refreshDue();const grid=el('div',null,'grid');view.append(grid);for(const {customer,activeCount,blockedCount,reports} of customerOverview()){
+    const card=el('article',null,'card');
+    card.append(el('h3',customer.name,'customer-name'),el('p',`${activeCount} 项进行中`,'count'),el('p',`${blockedCount} 项阻塞`,'muted'));
+    if(reports){const row=el('p');row.append(reportCount(reports));card.append(row);}
+    const actions=el('div',null,'customer-actions');
+    const rename=btn('修改客户名称',()=>renameCustomer(customer),false,true);
+    rename.className='rename-customer';rename.setAttribute('aria-label','修改客户名称：'+customer.name);
+    actions.append(btn('查看客户项目',()=>openCustomer(customer.id)),rename);card.append(actions);grid.append(card);
+  }if(!data.customers.length)view.append(el('p','暂无客户。点击「新增客户」，再新增车型与项目。','card'));return;}
+ if(!p){const opts=modelOptions(c.id);const add=btn('新增项目',()=>projectEdit(c),true,true);if(!opts.length){add.disabled=true;add.title='请先新增车型';}heading(c.name,[btn('新增车型',()=>modelEdit(c),false,true),...(opts.length?[btn('修改车型名称',()=>renameModel(c),false,true)]:[]),add]);view.append(el('p',opts.length?'车型：'+opts.map(([,n])=>n).join('、'):'请先新增车型，然后新增项目。','muted'));const f=field('filter','项目筛选',filter,[['active','仅看进行中'],['all','全部项目']]);f.querySelector('select').onchange=e=>{filter=e.target.value;render();};view.append(f);const ps=data.projects.filter(x=>x.customerId===c.id&&(filter==='all'||active(x))).sort((a,b)=>(b.status==='阻塞')-(a.status==='阻塞')||b.history.at(-1).at.localeCompare(a.history.at(-1).at));if(!ps.length)view.append(el('p','没有符合条件的项目。','card'));for(const p of ps){const card=el('article',null,'card');card.append(projectCardTitle(p),projectNumberLine(p.number),statusBadge(p.status,'p'));line(card,'阶段',p.stage);line(card,'卡点',p.blocker);card.append(stamp(el('p',null,'timestamp-row muted'),'最近更新',lastUpdate(p),'更新'),btn('查看项目详情',()=>{projectId=p.id;render();}));view.append(card);}return;}
+ const remove=btn('删除项目',()=>deleteProject(c,p),false,true);remove.className='danger';
+ heading(projectLabel(p),[btn('修改项目信息',()=>projectEdit(c,p),false,true),btn('记录进度',()=>update(p),true,true),remove]);
+ view.append(...projectDetails(p));
+}
+function projectDetails(p,formatTime=fmt,historyLabel='历史记录 · 最新在前'){
+ const card=el('article',null,'card');card.append(el('h3','当前状态'),statusBadge(p.status,'p'));card.append(projectNumberLine(p.number));line(card,'阶段',p.stage);line(card,'当前卡点',p.blocker);line(card,'项目背景',p.background);
+ const history=el('section',null,'card'),ol=el('ol');history.append(el('h3',historyLabel),ol);for(const h of [...p.history].reverse()){const li=el('li');li.append(el('strong',`${formatTime(h.at)} · ${h.type} · `),(yellowStatuses.has(h.status)||h.status==='待启动')?statusBadge(h.status):el('strong',h.status));const ref=el('p',null,'text');ref.append(el('strong','当时项目：'),document.createTextNode(`${h.model} · `),projectNumber(h.number));if(h.title)ref.append(document.createTextNode(' · '+h.title));li.append(ref);if(h.stage)line(li,'阶段',h.stage);if(h.blocker)line(li,'卡点',h.blocker);if(h.background)line(li,'项目背景',h.background);if(h.note)line(li,'进度说明',h.note);ol.append(li);}return [card,history];
+}
+function snapshotHTML(at){
+  // Build a self-contained page with native disclosure controls and no scripts.
+  const doc=document.implementation.createHTMLDocument('GZ两轮项目管理 · 只读快照');
+  doc.documentElement.lang='zh-CN';
+  const charset=doc.createElement('meta');charset.setAttribute('charset','utf-8');doc.head.prepend(charset);
+  doc.head.append(document.querySelector('meta[name="viewport"]').cloneNode(true),document.querySelector('style').cloneNode(true));
+  const header=el('header'), title=el('div');title.append(el('h1','GZ两轮项目管理'));header.append(title);
+  const main=el('main'), banner=el('section',null,'card snapshot-banner');
+  banner.append(el('h2','只读快照'),el('p','快照生成 - '+fmtHour(at),'muted'),el('p','展开客户和项目可查看状态、卡点、项目背景和历史。此页面不会自动同步。','muted'));
+  main.append(banner,el('h2','客户总览'),summaryCount(),dashboardTimeLine(),el('p',activeDescription+'。','muted'));
+  for(const {customer:c,projects:ps,activeCount,reports} of customerOverview()){
+    const customer=el('details',null,'card disclosure'), label=el('summary',c.name);
+    label.append(el('span',`${activeCount} 项进行中`,'pill'));
+    if(reports)label.append(document.createTextNode(' '),reportCount(reports));
+    customer.append(label);
+    if(!ps.length)customer.append(el('p','暂无项目。','muted'));
+    ps.sort((a,b)=>Number(active(b))-Number(active(a))||Number(b.status==='阻塞')-Number(a.status==='阻塞')||Date.parse(lastUpdate(b))-Date.parse(lastUpdate(a)));
+    for(const p of ps){
+      const project=el('details',null,'disclosure'), heading=el('summary');
+      heading.append(el('span',modelName(p.modelId),'project-model'),document.createTextNode(' · '+(p.title.trim()||'未命名项目')),statusBadge(p.status));
+      project.append(heading,...projectDetails(p,d=>new Date(d).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hourCycle:'h23'}),'历史记录 · 最新在前（北京时间）'));customer.append(project);
+    }
+    main.append(customer);
+  }
+  if(!data.customers.length)main.append(el('p','暂无客户。','card'));
+  doc.body.append(header,main);
+  return '<!doctype html>\n'+doc.documentElement.outerHTML;
+}
+$('share-snapshot').onclick=()=>{
+  if(locked){notice('当前记录不可读，不能生成快照。',true);return;}
+  if(!confirm('快照包含全部客户、项目、卡点及历史记录。请仅在获准的位置共享。继续生成？'))return;
+  try{
+    const html=snapshotHTML(new Date().toISOString());
+    const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    const a=el('a');a.href=url;a.download='snapshot.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+    notice('已生成 snapshot.html。请在批准的共享位置替换同名快照，编辑页不会自动发布。');
+  }catch(err){notice('无法生成快照：'+err.message,true);}
+};
+$('export').onclick=()=>{if(locked){notice('当前记录不可读，不能导出。',true);return;}const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='moto-project-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);recordBackupExport();};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>10000000)throw Error('备份文件不能超过 10 MB。');const next=JSON.parse(await f.text());if(!valid(next))throw Error('不是可用的本看板备份；当前数据未改变。');if(confirm(`恢复 ${next.customers.length} 家客户、${next.projects.length} 个项目？此操作会替换本机看板，建议先导出现有数据。`)){save(next);openCustomer('');notice('备份恢复成功。');}}catch(err){notice('无法恢复：'+err.message,true);}};
+renderBackupInfo();
+render();
+window.setInterval(refreshReminders,60000);
+window.addEventListener('focus',refreshReminders);
+</script></body></html>
